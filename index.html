@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spendee">
+<title>Octagon Spendee</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" id="appleIcon" href="icon.svg">
+<script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--navy:#14213D;--navy2:#1F3864;--gold:#D4AF37;--gold2:#F9E79F;--bg:#F2F4F8;--red:#C0392B;--green:#2E7D32;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1d2433;font-size:15px}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(10px + var(--st)) 14px 10px}
+.top{display:flex;align-items:center;gap:10px}.top h1{margin:0;font-size:19px;flex:1}.top h1 span{color:var(--gold)}
+.ib{background:#ffffff1a;color:#fff;border:0;border-radius:10px;width:38px;height:38px;font-size:18px}
+.sel{display:flex;gap:8px;margin-top:8px}.sel select{flex:1;min-width:0}
+select,input{font:inherit;font-size:16px;padding:9px 10px;border:1px solid #cbd3e1;border-radius:10px;background:#fff;color:#1d2433;width:100%}
+select:disabled{opacity:.5}
+.seg{display:flex;background:#ffffff1a;border-radius:10px;padding:3px;margin-top:10px}
+.seg button{flex:1;border:0;background:none;color:#cfd8e6;padding:8px 4px;border-radius:8px;font:inherit;font-size:13px;font-weight:600}
+.seg button.on{background:var(--gold);color:var(--navy)}
+.chip{margin-top:8px;text-align:center;font-size:12px;letter-spacing:1px;color:var(--gold2);font-weight:700}
+main{padding:14px 12px calc(90px + var(--sb));max-width:720px;margin:auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:#fff;border-top:1px solid #dde2ea;padding-bottom:var(--sb)}
+nav button{flex:1;border:0;background:none;padding:8px 0 10px;font:inherit;font-size:11px;color:#7a8499;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font-size:21px;font-weight:400}nav button.on{color:var(--navy2);font-weight:700}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:#fff;border-radius:14px;padding:12px;border-left:5px solid var(--c);box-shadow:0 1px 3px #0001}
+.kpi small{display:block;font-size:10.5px;font-weight:700;color:#6b7485;letter-spacing:.4px}
+.kpi b{display:block;font-size:21px;color:var(--c);margin:4px 0 2px}.kpi em{font-size:11.5px;color:#6b7485;font-style:normal}
+.card{background:#fff;border-radius:14px;padding:14px;margin-top:12px;box-shadow:0 1px 3px #0001}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--navy2)}
+.pc{border:1px solid #e6e9ef;border-left:5px solid var(--c);border-radius:12px;padding:10px;margin-top:8px}
+.ph{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px;font-size:14px}.g2 small{display:block;color:#6b7485;font-size:11px}
+.pb{height:8px;background:#eceff4;border-radius:6px;overflow:hidden;margin-top:8px}.pb i{display:block;height:100%;background:var(--c)}
+.tag{padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700}.ok{background:#E2F0D9;color:var(--green)}.pend{background:#FBE5D6;color:#C55A11}
+.tr{padding:8px 0;border-bottom:1px solid #f0f2f5}.tr:last-child{border:0}.trh{display:flex;justify-content:space-between;font-size:14px}
+.tr.top{background:#FFF8DC;margin:0 -8px;padding:8px;border-radius:8px}
+.ch{position:relative;height:240px}
+.item{border-bottom:1px solid #eef0f4;padding:10px 0}.item:last-child{border:0}
+.ih{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ih small{color:#6b7485}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.lb{display:block;font-size:11px;color:#6b7485;font-weight:600;margin-bottom:2px}
+.disp{font-size:12px;margin-top:4px;color:#6b7485}
+input.chg{background:#FFF2CC;border-color:var(--gold)}input.nota{margin-top:6px;font-size:14px;padding:7px 9px}
+.neg{color:var(--red)}.pos{color:var(--green)}
+.btn{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:16px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy)}
+.btn:disabled{opacity:.45}.save{position:sticky;bottom:calc(72px + var(--sb));margin-top:12px;box-shadow:0 4px 14px #0003}
+.hint{font-size:12.5px;color:#6b7485;margin:0 0 6px}.row{margin-top:10px}
+.hidden{display:none!important}.center{text-align:center;padding:60px 24px}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(80px + var(--sb));background:var(--navy);color:#fff;padding:12px 14px;border-radius:12px;display:none;z-index:9;text-align:center}
+#msg.err{background:var(--red)}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <svg width="36" height="36" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F9E79F"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#9A7B1C"/></linearGradient></defs><polygon points="30,3 70,3 97,30 97,70 70,97 30,97 3,70 3,30" fill="url(#g)"/><text x="50" y="70" text-anchor="middle" font-size="60" font-weight="700" font-family="Georgia,serif" fill="#14213D">€</text></svg>
+    <h1>Octagon <span>Spendee</span></h1>
+    <button class="ib hidden" id="btnReload" aria-label="Actualizar">↻</button>
+    <button class="ib hidden" id="btnUser" aria-label="Cuenta">👤</button>
+  </div>
+  <div id="selectors" class="hidden">
+    <div class="seg" id="vista"><button data-v="curso">Mes en curso</button><button data-v="elegido" class="on">Mes elegido</button><button data-v="anio">Año</button></div>
+    <div class="sel"><select id="anio"></select><select id="mes"></select></div>
+    <div class="chip" id="periodo"></div>
+  </div>
+</header>
+
+<section id="login" class="center hidden">
+  <h2>Bienvenido a Octagon Spendee</h2><p>Entra con tu cuenta Microsoft para ver y apuntar los gastos de casa.</p>
+  <button class="btn" id="btnLogin">Iniciar sesión</button>
+</section>
+<section id="setup" class="center hidden"><h2>Falta configurar</h2><p>Pega el <b>clientId</b> y el <b>enlace de compartir</b> en <code>CONFIG</code>.</p></section>
+
+<main id="app" class="hidden">
+  <section id="tab-dash">
+    <div class="kpis" id="kpis"></div>
+    <div class="card"><h3>👥 Aportación por persona</h3><div id="dPers"></div></div>
+    <div class="card"><h3>🏷️ Gasto por tipo</h3><div id="dTipos"></div></div>
+    <div class="card"><h3>📈 Progreso acumulado del año</h3><div class="ch"><canvas id="cProg"></canvas></div></div>
+    <div class="card"><h3>👥 Aportación mensual vs gasto</h3><div class="ch"><canvas id="cPers"></canvas></div></div>
+  </section>
+
+  <section id="tab-gastos" class="hidden">
+    <div class="card"><h3 id="hGastos"></h3>
+      <p class="hint">Toca un importe para cambiarlo. Si dejas el gasto real vacío, vuelve a ser igual al presupuesto.</p>
+      <div id="lGastos"></div></div>
+    <button class="btn save" id="saveGastos" disabled>💾 Guardar</button>
+  </section>
+
+  <section id="tab-aport" class="hidden">
+    <div class="card"><h3 id="hAport"></h3><div id="lAport"></div></div>
+    <button class="btn save" id="saveAport" disabled>💾 Guardar</button>
+  </section>
+
+  <section id="tab-presu" class="hidden">
+    <div class="card"><h3>📤 Transferir presupuesto</h3>
+      <p class="hint">Copia la plantilla base (abajo) al año y los meses que elijas. Se sobrescribe el presupuesto que ya hubiera.</p>
+      <span class="lb">Año</span><select id="tAnio"></select>
+      <div class="row"><span class="lb">Destino</span><select id="tModo"><option value="mes">Solo este mes</option><option value="desde">Desde este mes en adelante</option><option value="todo">Todo el año</option></select></div>
+      <div class="row"><span class="lb">Mes</span><select id="tMes"></select></div>
+      <div class="row"><button class="btn" id="btnTransfer">▶ Enviar presupuesto</button></div>
+    </div>
+    <div class="card"><h3>🧩 Plantilla base</h3><div id="lPlant"></div></div>
+    <button class="btn save" id="savePlant" disabled>💾 Guardar</button>
+  </section>
+</main>
+
+<nav id="nav" class="hidden">
+  <button data-tab="dash" class="on"><b>📊</b>Inicio</button>
+  <button data-tab="gastos"><b>🧾</b>Gastos</button>
+  <button data-tab="aport"><b>👥</b>Aportes</button>
+  <button data-tab="presu"><b>📤</b>Presupuesto</button>
+</nav>
+<div id="msg"></div>
+
+<script>
+// ================== CONFIGURACIÓN ==================
+const CONFIG = {
+  clientId: "PEGA-AQUI-TU-CLIENT-ID",
+  shareUrl: "PEGA-AQUI-EL-ENLACE-DE-COMPARTIR",   // enlace OneDrive del Excel (Puede editar)
+  firstYear: 2027, lastYear: 2030
+};
+// ===================================================
+const SCOPES = ["Files.ReadWrite.All"];
+const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const AB = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+const TIPOS = ["Vivienda","Préstamos","Alimentación","Suministros","Familia","Hogar","Transporte","Salud","Tecnología","Otros"];
+const $ = s => document.querySelector(s);
+const fmt = new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"});
+const eur = v => fmt.format(v||0);
+const pct = v => Math.round((v||0)*100) + "%";
+const num = v => { if (typeof v === "number") return v; let s = String(v ?? "").trim().replace(/\s|€/g,"");
+  if (s.includes(",")) s = s.replace(/\./g,"").replace(",","."); return parseFloat(s) || 0; };
+const r2 = v => (Math.round((v||0)*100)/100).toString().replace(".", ",");
+const col = n => { let s=""; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26);} return s; };
+let msalApp, account, D = {}, charts = {}, WB = null, vista = "elegido", lastLoad = 0;
+
+function toast(t, err){ const m=$("#msg"); m.textContent=t; m.className=err?"err":""; m.style.display="block"; clearTimeout(m._t); m._t=setTimeout(()=>m.style.display="none", err?6000:2200); }
+
+// ---------- Microsoft Graph (archivo compartido) ----------
+async function token(){
+  try { return (await msalApp.acquireTokenSilent({scopes:SCOPES, account})).accessToken; }
+  catch(e){ await msalApp.acquireTokenRedirect({scopes:SCOPES, account}); }
+}
+async function resolveFile(){
+  if (WB) return WB;
+  const b64 = btoa(unescape(encodeURIComponent(CONFIG.shareUrl.trim()))).replace(/=+$/,"").replace(/\//g,"_").replace(/\+/g,"-");
+  const r = await fetch(`https://graph.microsoft.com/v1.0/shares/u!${b64}/driveItem?$select=id,name,parentReference`,
+    {headers:{Authorization:"Bearer "+await token(), Prefer:"redeemSharingLink"}});
+  if (!r.ok) throw new Error(`No se pudo abrir el Excel (error ${r.status}). ¿Está compartido con esta cuenta con permiso de edición?`);
+  const it = await r.json();
+  WB = `https://graph.microsoft.com/v1.0/drives/${it.parentReference.driveId}/items/${it.id}/workbook`;
+  return WB;
+}
+async function gget(sheet, addr){
+  const r = await fetch(`${await resolveFile()}/worksheets('${sheet}')/range(address='${addr}')?$select=values`, {headers:{Authorization:"Bearer "+await token()}});
+  if(!r.ok) throw new Error(`Error ${r.status} leyendo ${sheet}`);
+  return r.json();
+}
+async function gpatch(sheet, addr, body){
+  const r = await fetch(`${await resolveFile()}/worksheets('${sheet}')/range(address='${addr}')`,
+    {method:"PATCH", headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  if(!r.ok) throw new Error(`Error ${r.status} guardando ${sheet}!${addr}`);
+}
+async function load(quiet){
+  if(!quiet) toast("Cargando…");
+  const [reg, ap, pl] = await Promise.all([gget("Registro","B6:AC69"), gget("Aportaciones","B11:T58"), gget("Gastos","B6:D21")]);
+  D.reg = reg.values; D.ap = ap.values; D.pl = pl.values; lastLoad = Date.now();
+  render(); if(!quiet) toast("✔ Datos actualizados");
+}
+
+// ---------- Periodo ----------
+function periodo(){
+  let year = +$("#anio").value, m = +$("#mes").value;
+  if (vista === "curso"){ const now = new Date(), cy = now.getFullYear();
+    if (cy >= CONFIG.firstYear && cy <= CONFIG.lastYear) year = cy;
+    m = (cy === year) ? now.getMonth()+1 : 1; }
+  const ini = vista==="anio" ? 1 : m, fin = vista==="anio" ? 12 : m;
+  return {year, m, ini, fin, label: vista==="anio" ? `AÑO ${year}` : `${MESES[m-1].toUpperCase()} ${year}`};
+}
+const regRow = (y,k) => D.reg[(y-CONFIG.firstYear)*16 + k];
+const apRow  = (y,m) => D.ap[(y-CONFIG.firstYear)*12 + (m-1)];
+
+function calc(p){
+  const rows = [];
+  for (let k=0;k<16;k++){ const r = regRow(p.year,k); let pr=0, re=0;
+    for (let m=p.ini;m<=p.fin;m++){ pr += num(r[2+m]); re += num(r[14+m]); }
+    rows.push({concepto:r[1], tipo:r[2], pr, re}); }
+  const aps = []; for (let m=p.ini;m<=p.fin;m++) aps.push(apRow(p.year,m));
+  const S = i => aps.reduce((s,a)=>s+num(a[i]),0);
+  const pres = rows.reduce((s,r)=>s+r.pr,0), real = rows.reduce((s,r)=>s+r.re,0);
+  const tipos = TIPOS.map(t => ({t, pr:rows.filter(r=>r.tipo===t).reduce((s,r)=>s+r.pr,0), re:rows.filter(r=>r.tipo===t).reduce((s,r)=>s+r.re,0)}));
+  return {pres, real, tipos, aportado:S(17), previsto:S(8)+S(6)+S(13)+S(11),
+    M:{prev:S(8)+S(6), apo:S(15), env:S(8), envR:S(9)}, Z:{prev:S(13)+S(11), apo:S(16), env:S(13), envR:S(14)}};
+}
+
+// ---------- Render ----------
+function render(){
+  const p = periodo(); $("#periodo").textContent = "MOSTRANDO · " + p.label;
+  $("#mes").disabled = vista === "curso";
+  if (!D.reg) return;
+  const c = calc(p), bal = c.aportado - c.real, top = [...c.tipos].sort((a,b)=>b.re-a.re)[0];
+  const k = (t,v,s,cl) => `<div class="kpi" style="--c:${cl}"><small>${t}</small><b>${v}</b><em>${s}</em></div>`;
+  $("#kpis").innerHTML =
+    k("PRESUPUESTO", eur(c.pres), p.label, "#2E75B6") +
+    k("GASTADO", eur(c.real), "Disp.: " + eur(c.pres-c.real), "#C55A11") +
+    k("% USADO", pct(c.pres ? c.real/c.pres : 0), c.real>c.pres ? "⚠ Por encima" : "✔ Dentro", c.real>c.pres ? "#C0392B" : "#7030A0") +
+    k("APORTADO", eur(c.aportado), "de " + eur(c.previsto), "#548235") +
+    k("BALANCE", eur(bal), bal>=0 ? "✔ Superávit" : "⚠ Faltan aportes", bal>=0 ? "#2E7D32" : "#C0392B") +
+    k("MÁS GASTO", top.re ? top.t : "—", top.re ? eur(top.re)+" · "+pct(top.re/c.real) : "", "#B8860B");
+
+  const per = (n,o,cl) => { const done = o.envR >= o.env - 0.005, pc = o.prev ? Math.min(o.apo/o.prev,1) : 0;
+    return `<div class="pc" style="--c:${cl}"><div class="ph"><span style="color:${cl}">${n}</span><span class="tag ${done?"ok":"pend"}">${done?"✔ Enviado":"⏳ Pendiente"}</span></div>
+      <div class="pb"><i style="width:${pc*100}%"></i></div>
+      <div class="g2"><div><small>Previsto</small>${eur(o.prev)}</div><div><small>Aportado</small>${eur(o.apo)}</div>
+      <div><small>A enviar</small><b>${eur(o.env)}</b></div><div><small>Enviado</small>${eur(o.envR)}</div></div></div>`; };
+  $("#dPers").innerHTML = per("Mathew", c.M, "#2E75B6") + per("Zanny", c.Z, "#E67E22");
+
+  const mx = Math.max(1, ...c.tipos.map(t=>Math.max(t.pr,t.re)));
+  $("#dTipos").innerHTML = c.tipos.filter(t=>t.pr||t.re).map(t => { const isTop = t===top && t.re;
+    return `<div class="tr ${isTop?"top":""}"><div class="trh"><span>${isTop?"🏆 ":""}${t.t}</span><b class="${t.re>t.pr?"neg":""}">${eur(t.re)}</b></div>
+      <div class="pb" style="--c:${isTop?"#D4AF37":"#C55A11"}"><i style="width:${t.re/mx*100}%"></i></div>
+      <div class="disp">Presupuesto ${eur(t.pr)} · ${c.real?pct(t.re/c.real):"0%"} del gasto</div></div>`; }).join("") || `<p class="hint">Sin gastos en este periodo.</p>`;
+
+  let cp=0, ca=0, cg=0; const prev=[], apo=[], gas=[], aM=[], aZ=[], gR=[];
+  for (let m=1;m<=12;m++){ const a = apRow(p.year,m);
+    cp += num(a[3])+num(a[7])+num(a[12]); ca += num(a[17]); cg += num(a[4]);
+    prev.push(cp); apo.push(ca); gas.push(cg); aM.push(num(a[15])); aZ.push(num(a[16])); gR.push(num(a[4])); }
+  const yT = {ticks:{callback:v => (v>=1000 ? Math.round(v/1000)+"k" : v) + " €"}};
+  mk("cProg",{type:"line",data:{labels:AB,datasets:[
+    {label:"Previsto",data:prev,borderColor:"#A6A6A6",borderDash:[6,4],pointRadius:0},
+    {label:"Aportado",data:apo,borderColor:"#548235",borderWidth:3,pointRadius:2},
+    {label:"Gastado",data:gas,borderColor:"#C55A11",borderWidth:3,pointRadius:2}]},options:{scales:{y:yT}}});
+  mk("cPers",{data:{labels:AB,datasets:[
+    {type:"bar",label:"Mathew",data:aM,backgroundColor:"#2E75B6"},
+    {type:"bar",label:"Zanny",data:aZ,backgroundColor:"#ED7D31"},
+    {type:"line",label:"Gasto",data:gR,borderColor:"#7F7F7F",borderWidth:2,pointRadius:0}]},options:{scales:{y:yT}}});
+
+  renderGastos(p); renderAport(p); renderPlant(); updSave();
+}
+function mk(id,cfg){ if (charts[id]) charts[id].destroy();
+  cfg.options = {...cfg.options, responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom",labels:{boxWidth:12,font:{size:11}}}}};
+  charts[id] = new Chart($("#"+id), cfg); }
+function inp(sheet, addr, val, kind, extra=""){
+  const v = kind==="nota" ? (val||"") : r2(num(val));
+  return `<input ${kind==="nota"?'class="nota" placeholder="Nota (opcional)"':'inputmode="decimal"'} data-sheet="${sheet}" data-addr="${addr}" data-kind="${kind}" data-orig="${v}" value="${v}" ${extra} oninput="onEdit(this)">`; }
+function onEdit(el){ el.classList.toggle("chg", el.value !== el.dataset.orig); updSave(); }
+function updSave(){ [["#saveGastos","#lGastos"],["#saveAport","#lAport"],["#savePlant","#lPlant"]].forEach(([b,l]) => {
+  const n = document.querySelectorAll(l+" input.chg").length; $(b).disabled = !n; $(b).textContent = n ? `💾 Guardar (${n})` : "💾 Guardar"; }); }
+
+function renderGastos(p){
+  const m = p.m; $("#hGastos").textContent = `🧾 ${MESES[m-1]} ${p.year}`; let h = "";
+  for (let k=0;k<16;k++){ const r = regRow(p.year,k); if (!r[1]) continue;
+    const xr = 6 + (p.year-CONFIG.firstYear)*16 + k, pr = num(r[2+m]), re = num(r[14+m]);
+    h += `<div class="item"><div class="ih"><b>${r[1]}</b><small>${r[2]}</small></div>
+      <div class="f2"><div><span class="lb">Presupuesto</span>${inp("Registro", col(4+m)+xr, pr, "presu")}</div>
+      <div><span class="lb">Gasto real</span>${inp("Registro", col(16+m)+xr, re, "real", `data-reset="=${col(4+m)}${xr}"`)}</div></div>
+      <div class="disp">Disponible: <b class="${pr-re<0?"neg":"pos"}">${eur(pr-re)}</b></div>
+      ${inp("Registro", "AC"+xr, r[27], "nota")}</div>`; }
+  $("#lGastos").innerHTML = h;
+}
+function renderAport(p){
+  const m = p.m, a = apRow(p.year,m), xr = 11 + (p.year-CONFIG.firstYear)*12 + (m-1);
+  $("#hAport").textContent = `👥 ${MESES[m-1]} ${p.year}`;
+  const card = (n,cl,cu,pd,ex,en,er,cols) => `<div class="pc" style="--c:${cl}"><div class="ph"><span style="color:${cl}">${n}</span><span>Cuota ${eur(cu)}</span></div>
+    <div class="f2"><div><span class="lb">Pagos directos</span>${cols.pd ? inp("Aportaciones", cols.pd+xr, pd, "num") : `<div style="padding:9px 0">${eur(pd)}</div>`}</div>
+    <div><span class="lb">Extras</span>${inp("Aportaciones", cols.ex+xr, ex, "num")}</div>
+    <div><span class="lb">A enviar</span><div style="padding:9px 0;font-weight:700">${eur(en)}</div></div>
+    <div><span class="lb">Enviado real</span>${inp("Aportaciones", cols.er+xr, er, "num")}</div></div>
+    <div class="disp">Diferencia: <b class="${er-en<-0.005?"neg":"pos"}">${eur(er-en)}</b></div></div>`;
+  $("#lAport").innerHTML =
+    card("Mathew","#2E75B6",num(a[5]),num(a[6]),num(a[7]),num(a[8]),num(a[9]),{pd:"H",ex:"I",er:"K"}) +
+    card("Zanny","#E67E22",num(a[10]),num(a[11]),num(a[12]),num(a[13]),num(a[14]),{pd:null,ex:"N",er:"P"}) +
+    `<div class="disp" style="margin-top:12px;font-size:14px">Balance del mes: <b class="${num(a[18])<0?"neg":"pos"}">${eur(num(a[18]))}</b></div>`;
+}
+function renderPlant(){
+  $("#lPlant").innerHTML = D.pl.map((r,i) => r[0] ? `<div class="item"><div class="ih"><b>${r[0]}</b><small>${r[1]}</small></div><div style="margin-top:6px">${inp("Gastos","D"+(6+i),r[2],"presu")}</div></div>` : "").join("");
+}
+
+// ---------- Guardar ----------
+async function saveChanged(sel){
+  const list = [...document.querySelectorAll(sel+" input.chg")];
+  if (!list.length) return;
+  try { toast("Guardando…");
+    for (const i of list){ const v = i.value.trim(); let body;
+      if (i.dataset.kind==="real" && v==="") body = {formulas:[[i.dataset.reset]]};
+      else if (i.dataset.kind==="nota") body = {values:[[v]]};
+      else body = {values:[[num(v)]]};
+      await gpatch(i.dataset.sheet, i.dataset.addr, body); }
+    await load(true); toast(`✔ ${list.length} cambio(s) guardado(s)`);
+  } catch(e){ toast(e.message, true); }
+}
+async function transfer(){
+  const y = +$("#tAnio").value, modo = $("#tModo").value, m = +$("#tMes").value;
+  const ini = modo==="todo" ? 1 : m, fin = modo==="mes" ? m : 12;
+  const vals = D.pl.map((r,i) => { const el = document.querySelector(`#lPlant input[data-addr="D${6+i}"]`); return el ? num(el.value) : num(r[2]); });
+  if (!confirm(`¿Copiar la plantilla a ${MESES[ini-1]}${fin>ini?" – "+MESES[fin-1]:""} ${y}?\nSe sobrescribe el presupuesto que haya.`)) return;
+  const r0 = 6 + (y-CONFIG.firstYear)*16;
+  try { toast("Enviando…");
+    await gpatch("Registro", `${col(4+ini)}${r0}:${col(4+fin)}${r0+15}`, {values: vals.map(v => Array(fin-ini+1).fill(v))});
+    await load(true); toast("✔ Presupuesto enviado");
+  } catch(e){ toast(e.message, true); }
+}
+
+// ---------- Inicio ----------
+function fillSelects(){
+  const now = new Date(), years = []; for (let y=CONFIG.firstYear;y<=CONFIG.lastYear;y++) years.push(y);
+  const yDef = years.includes(now.getFullYear()) ? now.getFullYear() : CONFIG.firstYear;
+  ["#anio","#tAnio"].forEach(s => $(s).innerHTML = years.map(y=>`<option ${y===yDef?"selected":""}>${y}</option>`).join(""));
+  ["#mes","#tMes"].forEach(s => $(s).innerHTML = MESES.map((m,i)=>`<option value="${i+1}" ${i===now.getMonth()?"selected":""}>${m}</option>`).join(""));
+}
+function touchIcon(){ // icono PNG para iPhone
+  const c = document.createElement("canvas"); c.width = c.height = 180; const x = c.getContext("2d");
+  x.fillStyle = "#14213D"; x.fillRect(0,0,180,180);
+  const g = x.createLinearGradient(0,0,180,180); g.addColorStop(0,"#F9E79F"); g.addColorStop(.5,"#D4AF37"); g.addColorStop(1,"#9A7B1C");
+  x.fillStyle = g; x.beginPath(); [[58,14],[122,14],[166,58],[166,122],[122,166],[58,166],[14,122],[14,58]].forEach(([a,b],i)=> i ? x.lineTo(a,b) : x.moveTo(a,b)); x.closePath(); x.fill();
+  x.fillStyle = "#14213D"; x.font = "bold 100px Georgia"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("€", 90, 96);
+  $("#appleIcon").href = c.toDataURL("image/png");
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x===b));
+  ["dash","gastos","aport","presu"].forEach(t => $("#tab-"+t).classList.toggle("hidden", t!==b.dataset.tab));
+  window.scrollTo(0,0);
+});
+document.querySelectorAll("#vista button").forEach(b => b.onclick = () => {
+  vista = b.dataset.v; document.querySelectorAll("#vista button").forEach(x => x.classList.toggle("on", x===b)); render(); });
+["#anio","#mes"].forEach(s => $(s).onchange = render);
+$("#saveGastos").onclick = () => saveChanged("#lGastos");
+$("#saveAport").onclick = () => saveChanged("#lAport");
+$("#savePlant").onclick = () => saveChanged("#lPlant");
+$("#btnTransfer").onclick = transfer;
+$("#btnReload").onclick = () => load().catch(e => toast(e.message, true));
+document.addEventListener("visibilitychange", () => {   // ver lo que apuntan los demás
+  if (document.visibilityState === "visible" && account && Date.now()-lastLoad > 60000 && !document.querySelector("input.chg"))
+    load(true).catch(()=>{});
+});
+
+window.addEventListener("load", async () => {
+  touchIcon(); fillSelects(); $("#periodo").textContent = "MOSTRANDO · " + periodo().label;
+  if (CONFIG.clientId.startsWith("PEGA") || CONFIG.shareUrl.startsWith("PEGA")) return $("#setup").classList.remove("hidden");
+  const redirectUri = location.origin + location.pathname.replace(/index\.html$/, "");
+  msalApp = new msal.PublicClientApplication({auth:{clientId:CONFIG.clientId, authority:"https://login.microsoftonline.com/common", redirectUri}, cache:{cacheLocation:"localStorage"}});
+  await msalApp.initialize();
+  const res = await msalApp.handleRedirectPromise().catch(e => { toast(e.message, true); return null; });
+  account = (res && res.account) || msalApp.getAllAccounts()[0];
+  $("#btnLogin").onclick = () => msalApp.loginRedirect({scopes:SCOPES});
+  if (!account) return $("#login").classList.remove("hidden");
+  ["#app","#nav","#selectors","#btnReload","#btnUser"].forEach(s => $(s).classList.remove("hidden"));
+  $("#btnUser").onclick = () => { if (confirm(`Conectado como:\n${account.name || ""}\n${account.username}\n\n¿Cerrar sesión?`)) msalApp.logoutRedirect({account}); };
+  try { await load(); } catch(e){ toast(e.message, true); }
+});
+</script>
+</body>
+</html>
